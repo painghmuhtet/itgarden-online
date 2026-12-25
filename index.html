@@ -931,6 +931,30 @@
             .contact-grid { gap: 30px; }
             .footer-container { padding-left: 20px; padding-right: 20px; }
         }
+
+        /* Bilingual language switch */
+        .language-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 42px;
+            padding: 0 13px;
+            border: 1px solid rgba(0, 212, 255, 0.35);
+            border-radius: 999px;
+            background: rgba(0, 212, 255, 0.07);
+            color: var(--text);
+            font: 600 0.78rem 'Poppins', sans-serif;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .language-toggle span { color: var(--cyan); opacity: 0.8; }
+        .language-toggle:hover { background: rgba(0, 212, 255, 0.15); border-color: var(--cyan); }
+        @media (max-width: 600px) {
+            .nav-container { gap: 8px; }
+            .language-toggle { min-height: 40px; padding: 0 10px; font-size: 0.72rem; }
+        }
 </style>
 </head>
 <body>
@@ -972,6 +996,7 @@
                 <li><a href="#location">Location</a></li>
                 <li><a href="#contact">Contact</a></li>
             </ul>
+            <button class="language-toggle" id="languageToggle" type="button" onclick="toggleLanguage()" aria-label="Switch language">EN <span>|</span> မြန်မာ</button>
             <div class="hamburger" onclick="toggleMenu()">
                 <span></span>
                 <span></span>
@@ -1429,6 +1454,95 @@
 </head>
 <body>
 
-  <script src="js/script.js"></script>
+  <script src="js/script.js">
+        // English / Myanmar language switch (client-side, no external translation API)
+        const siteTranslations = {
+            "Home":"ပင်မစာမျက်နှာ","About":"မိတ်ဆက်","About Us":"ကျွန်ုပ်တို့အကြောင်း",
+            "Products":"ထုတ်ကုန်များ","Why Us":"ဘာကြောင့် IT GARDEN ကိုရွေးချယ်သင့်သလဲ",
+            "Location":"တည်နေရာ","Contact":"ဆက်သွယ်ရန်",
+            "Digital Solutions":"ဒစ်ဂျစ်တယ်ဝန်ဆောင်မှုများ",
+            "Open Now in Kuala Lumpur":"ကွာလာလမ်ပူတွင် ယခုဖွင့်လှစ်ထားပါသည်",
+            "Your Trusted":"ယုံကြည်စိတ်ချရသော",
+            "Digital Solutions":"ဒစ်ဂျစ်တယ်ဝန်ဆောင်မှုများ",
+            "in Kuala Lumpur":"ကွာလာလမ်ပူမြို့တွင်",
+            "Welcome to IT GARDEN — your one-stop destination for authentic smartphones, smartwatches, earphones, tech accessories, and reliable digital services. Conveniently located at Jalan Lebuh, Kuala Lumpur, Malaysia.":"IT GARDEN မှ ကြိုဆိုပါသည်။ မူရင်းစမတ်ဖုန်းများ၊ စမတ်နာရီများ၊ နားကြပ်များ၊ နည်းပညာဆက်စပ်ပစ္စည်းများနှင့် ယုံကြည်စိတ်ချရသော ဒစ်ဂျစ်တယ်ဝန်ဆောင်မှုများကို တစ်နေရာတည်းတွင် ရရှိနိုင်ပါသည်။ မလေးရှားနိုင်ငံ၊ ကွာလာလမ်ပူမြို့ Jalan Lebuh တွင် တည်ရှိပါသည်။",
+            "Explore Products":"ထုတ်ကုန်များ ကြည့်ရှုရန်","Get in Touch":"ဆက်သွယ်မေးမြန်းရန်",
+            "Happy Customers":"ကျေနပ်သော ဖောက်သည်များ","Genuine Products":"မူရင်းထုတ်ကုန်များ","Customer Support":"ဖောက်သည်ဝန်ဆောင်မှု",
+            "100% Genuine":"ပစ္စည်းအစစ် ၁၀၀%","Warranty on all products":"ထုတ်ကုန်အားလုံး အာမခံပါဝင်သည်",
+            "We Bring You the ":"အကောင်းဆုံး နည်းပညာပစ္စည်းများကို ",
+            "Best Tech":"သင့်ထံ ယူဆောင်လာပေးသည်",
+            " in Malaysia":" မလေးရှားနိုင်ငံတွင်",
+            "IT GARDEN is a trusted technology and digital solutions shop based in the heart of Kuala Lumpur at Jalan Lebuh. We specialize in providing authentic, high-quality gadgets, accessories, and expert digital services at competitive prices.":"IT GARDEN သည် ကွာလာလမ်ပူမြို့ Jalan Lebuh တွင် တည်ရှိသော ယုံကြည်စိတ်ချရသည့် နည်းပညာနှင့် ဒစ်ဂျစ်တယ်ဝန်ဆောင်မှုဆိုင်ဖြစ်ပါသည်။ အရည်အသွေးမြင့် မူရင်း Gadget များ၊ ဆက်စပ်ပစ္စည်းများနှင့် ကျွမ်းကျင်သော ဒစ်ဂျစ်တယ်ဝန်ဆောင်မှုများကို သင့်တင့်သောဈေးနှုန်းဖြင့် ပေးအပ်ပါသည်။",
+            "Our mission is to make the latest technology accessible to everyone. Whether you're a student, professional, or tech enthusiast, IT GARDEN has everything you need.":"နောက်ဆုံးပေါ် နည်းပညာများကို လူတိုင်း လက်လှမ်းမီစေရန်မှာ ကျွန်ုပ်တို့၏ ရည်မှန်းချက်ဖြစ်ပါသည်။ ကျောင်းသား၊ လုပ်ငန်းရှင် သို့မဟုတ် နည်းပညာဝါသနာရှင် မည်သူမဆို လိုအပ်သမျှကို IT GARDEN တွင် ရရှိနိုင်ပါသည်။",
+            "Authentic Products":"မူရင်းထုတ်ကုန်များ","Best Prices":"အကောင်းဆုံးဈေးနှုန်း","Warranty Support":"အာမခံဝန်ဆောင်မှု","Expert Advice":"ကျွမ်းကျင်သူအကြံပေးမှု",
+            "Our Products & Services":"ကျွန်ုပ်တို့၏ ထုတ်ကုန်နှင့် ဝန်ဆောင်မှုများ","What We ":"ကျွန်ုပ်တို့ ",
+            "Offer":"ပေးအပ်သော ဝန်ဆောင်မှုများ",
+            "From the latest smartphones to essential accessories and digital repairs, we provide a wide range of genuine tech solutions to meet all your needs.":"နောက်ဆုံးပေါ် စမတ်ဖုန်းများမှ နေ့စဉ်သုံး ဆက်စပ်ပစ္စည်းများနှင့် ဒစ်ဂျစ်တယ်ပြုပြင်ရေးဝန်ဆောင်မှုများအထိ သင့်လိုအပ်ချက်များအတွက် မူရင်းနည်းပညာပစ္စည်းနှင့် ဝန်ဆောင်မှုများစွာကို ပေးအပ်ပါသည်။",
+            "Smartphones":"စမတ်ဖုန်းများ","Latest models from top brands including Samsung, iPhone, Xiaomi, Oppo, and more. All 100% genuine with warranty.":"Samsung၊ iPhone၊ Xiaomi၊ Oppo စသည့် နာမည်ကြီး Brand များ၏ နောက်ဆုံးပေါ် မော်ဒယ်များ။ အားလုံး မူရင်းပစ္စည်းဖြစ်ပြီး အာမခံပါဝင်ပါသည်။",
+            "Smartwatches":"စမတ်နာရီများ","Stay connected with our range of smartwatches and fitness trackers from Apple, Samsung, and other leading brands.":"Apple၊ Samsung နှင့် အခြား Brand များ၏ စမတ်နာရီနှင့် Fitness Tracker များဖြင့် အမြဲချိတ်ဆက်နေနိုင်ပါသည်။",
+            "Earphones & Headsets":"နားကြပ်များ","Premium wireless earbuds, AirPods, and headsets for music lovers and professionals alike.":"ဂီတဝါသနာရှင်များနှင့် လုပ်ငန်းသုံးအတွက် အရည်အသွေးမြင့် Wireless Earbuds၊ AirPods နှင့် Headset များ။",
+            "Chargers & Cables":"အားသွင်းကိရိယာနှင့် ကြိုးများ","Fast chargers, USB-C cables, power banks, and all essential charging accessories for your devices.":"Fast Charger၊ USB-C Cable၊ Power Bank နှင့် မရှိမဖြစ် အားသွင်းဆက်စပ်ပစ္စည်းများ။",
+            "Phone Cases & Covers":"ဖုန်းအိတ်နှင့် အကာအကွယ်များ","Protect your investment with our wide selection of premium phone cases, screen protectors, and covers.":"အရည်အသွေးမြင့် ဖုန်းအိတ်များ၊ Screen Protector များဖြင့် သင့်ဖုန်းကို ကာကွယ်ပါ။",
+            "Repairs & Services":"ပြုပြင်ရေးနှင့် ဝန်ဆောင်မှုများ","Professional phone repair services including screen replacement, battery replacement, and software fixes.":"Screen လဲလှယ်ခြင်း၊ Battery လဲလှယ်ခြင်းနှင့် Software ပြုပြင်ခြင်းအပါအဝင် ကျွမ်းကျင်သော ဖုန်းပြုပြင်ရေးဝန်ဆောင်မှုများ။",
+            "Why Choose Us":"ဘာကြောင့် ကျွန်ုပ်တို့ကို ရွေးချယ်သင့်သလဲ","The ":"","IT GARDEN Advantage":"IT GARDEN ၏ အားသာချက်များ",
+            "We're not just another tech shop. Here's what makes IT GARDEN stand out from the rest.":"ကျွန်ုပ်တို့သည် သာမန်နည်းပညာဆိုင်တစ်ဆိုင်မျှ မဟုတ်ပါ။ IT GARDEN ကို အခြားဆိုင်များနှင့် ကွဲပြားစေသော အချက်များမှာ—",
+            "100% Genuine Products":"မူရင်းပစ္စည်း ၁၀၀%","We source directly from trusted distributors. Every product comes with warranty and proof of authenticity.":"ယုံကြည်စိတ်ချရသော ဖြန့်ချိသူများထံမှ တိုက်ရိုက်ရယူပါသည်။ ထုတ်ကုန်တိုင်းတွင် အာမခံနှင့် မူရင်းဖြစ်ကြောင်း အထောက်အထား ပါဝင်ပါသည်။",
+            "Competitive Pricing":"ဈေးနှုန်းသင့်တင့်မှု","Get the best deals in Kuala Lumpur. We offer fair prices without compromising on quality or authenticity.":"အရည်အသွေးနှင့် မူရင်းဖြစ်မှုကို မလျှော့ချဘဲ ကွာလာလမ်ပူတွင် သင့်တင့်မျှတသော ဈေးနှုန်းများဖြင့် ရောင်းချပေးပါသည်။",
+            "Expert Guidance":"ကျွမ်းကျင်သူ၏ လမ်းညွှန်မှု","Our knowledgeable team helps you choose the right device or solution based on your needs and budget.":"သင့်လိုအပ်ချက်နှင့် ဘတ်ဂျက်အလိုက် သင့်တော်သော Device သို့မဟုတ် ဖြေရှင်းနည်းကို ကျွမ်းကျင်သောအဖွဲ့က ကူညီရွေးချယ်ပေးပါသည်။",
+            "After-Sales Support":"ရောင်းချပြီးနောက် ဝန်ဆောင်မှု","We don't just sell — we support. Get warranty claims, repairs, and technical assistance anytime.":"ရောင်းချခြင်းသာမက အာမခံကိစ္စများ၊ ပြုပြင်ရေးနှင့် နည်းပညာအကူအညီများကိုလည်း ဆက်လက်ပံ့ပိုးပေးပါသည်။",
+            "Find Us":"ကျွန်ုပ်တို့ကို ရှာဖွေရန်","Our ":"ကျွန်ုပ်တို့၏ ","Location":"တည်နေရာ",
+            "Conveniently located on Jalan Lebuh in Kuala Lumpur, Malaysia. Easy to find and accessible.":"မလေးရှားနိုင်ငံ၊ ကွာလာလမ်ပူမြို့ Jalan Lebuh တွင် အလွယ်တကူ လာရောက်နိုင်သော နေရာ၌ တည်ရှိပါသည်။",
+            "Shop Address":"ဆိုင်လိပ်စာ","Phone & WhatsApp":"ဖုန်းနှင့် WhatsApp","Website & Facebook":"Website နှင့် Facebook",
+            "Get In Touch":"ဆက်သွယ်ရန်","Contact ":"ဆက်သွယ်ရန် ","Us":"ကျွန်ုပ်တို့ထံ",
+            "Have questions about our products or need digital solutions? Reach out to us and we'll get back to you promptly.":"ထုတ်ကုန်များနှင့်ပတ်သက်၍ မေးမြန်းလိုပါသလား၊ ဒစ်ဂျစ်တယ်ဝန်ဆောင်မှု လိုအပ်ပါသလား။ ကျွန်ုပ်တို့ထံ ဆက်သွယ်နိုင်ပြီး အမြန်ဆုံး ပြန်လည်ဖြေကြားပေးပါမည်။",
+            "Your Name":"သင့်အမည်","Your Email":"သင့် Email","Phone Number":"ဖုန်းနံပါတ်","Your Message":"သင့်စာတို","Send Message":"စာပို့ရန်",
+            "Visit Our Shop":"ဆိုင်သို့ လာရောက်ရန်","Call Us":"ဖုန်းခေါ်ရန်","Email Us":"Email ပို့ရန်",
+            "Your trusted source for authentic gadgets, digital solutions, and tech accessories in Kuala Lumpur, Malaysia. Quality products, fair prices, and excellent service.":"မလေးရှားနိုင်ငံ၊ ကွာလာလမ်ပူမြို့ရှိ မူရင်း Gadget များ၊ ဒစ်ဂျစ်တယ်ဝန်ဆောင်မှုများနှင့် နည်းပညာဆက်စပ်ပစ္စည်းများအတွက် ယုံကြည်စိတ်ချရသော နေရာ။ အရည်အသွေးကောင်း၊ ဈေးနှုန်းမျှတပြီး ဝန်ဆောင်မှုကောင်းမွန်ပါသည်။",
+            "QUICK LINKS":"အမြန်လင့်ခ်များ","PRODUCTS":"ထုတ်ကုန်များ","CONTACT":"ဆက်သွယ်ရန်",
+            "All rights reserved.":"မူပိုင်ခွင့်အားလုံး ကာကွယ်ထားသည်။",
+            "Message Sent!":"စာပို့ပြီးပါပြီ။"
+        };
+        let currentLanguage = localStorage.getItem('itgarden-language') || 'en';
+        function applySiteLanguage(language) {
+            currentLanguage = language;
+            document.documentElement.lang = language === 'my' ? 'my' : 'en';
+            document.documentElement.dataset.language = language;
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) {
+                const original = node.nodeValue;
+                const trimmed = original.trim();
+                if (!trimmed) continue;
+                if (language === 'my' && Object.prototype.hasOwnProperty.call(siteTranslations, trimmed)) {
+                    node.nodeValue = original.replace(trimmed, siteTranslations[trimmed]);
+                } else if (language === 'en' && node.__englishText) {
+                    node.nodeValue = node.__englishText;
+                }
+            }
+            // Preserve each original text node so switching back to English is exact.
+            const saveWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            while ((node = saveWalker.nextNode())) {
+                if (!node.__englishText) node.__englishText = node.nodeValue;
+            }
+            document.querySelectorAll('.contact-form input, .contact-form textarea').forEach((field, index) => {
+                const en = ['Your Name','Your Email','Phone Number','Your Message'][index];
+                const my = ['သင့်အမည်','သင့် Email','ဖုန်းနံပါတ်','သင့်စာတို'][index];
+                if (en) field.placeholder = language === 'my' ? my : en;
+            });
+            const toggle = document.getElementById('languageToggle');
+            if (toggle) toggle.innerHTML = language === 'my' ? 'မြန်မာ <span>|</span> EN' : 'EN <span>|</span> မြန်မာ';
+            localStorage.setItem('itgarden-language', language);
+        }
+        function toggleLanguage() {
+            applySiteLanguage(currentLanguage === 'en' ? 'my' : 'en');
+        }
+        // Save original English text before the first language change.
+        (function initSiteLanguage() {
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) node.__englishText = node.nodeValue;
+            applySiteLanguage(currentLanguage);
+        })();
+</script>
 </body>
 </html>
